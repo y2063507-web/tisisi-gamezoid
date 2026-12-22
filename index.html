@@ -222,7 +222,7 @@ function goTo(h,tx,ty,spd,dt){
 /* ---------- Setup ---------- */
 let P,bullets,thrown,chairs,hiders,parts,stains,pulses,over,shake,flashT,noise,camX=0,camY=0;
 let swat,sBullets,intel,raid,clk,toasts,hurtT=0,menu=false,overWhy='',shots=0;
-const CFG={date:'April 16, 2013',startMin:9*60+39,arriveMin:9*60+51,secPerMin:15,count:6};     // edited in the setup screen (press T)
+const CFG={date:'April 16, 2007',startMin:9*60+39,arriveMin:9*60+51,secPerMin:15,count:6};     // edited in the setup screen (press T)
 function P_ang0(){ P.ang=-Math.PI/2-.35; }
 let bagDrop=null;
 const keys={}; let CW=1280,CH=720,PW=1,HS=1,msx=640,msy=360,mx=0,my=0,mdown=false;
@@ -886,8 +886,8 @@ function hud(){
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx,cy,1.6,0,6.283); ctx.fill(); ctx.lineCap='butt'; }
   if(menu&&!over){ const x=msx/HS, y=msy/HS; fill('rgba(0,0,0,.6)'); ctx.fillRect(0,0,960,CH/HS);
     fill('#171a21'); rrPath(ctx,290,176,380,200,14); ctx.fill(); ctx.strokeStyle='#2b303b'; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.textAlign='center'; fill('#fff'); ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('Die or keep going?',480,218); fill('rgba(255,255,255,.55)'); ctx.font='600 12px system-ui,sans-serif'; ctx.fillText('Press D to die  -  Esc or B to keep going',480,242);
-    for(const [k,lab,col,hov] of [['die','DIE','#c8322d','#e0453f'],['keep','KEEP GOING','#3a4150','#4b5465']]){ const b=MENU_BTN[k], on=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
+    ctx.textAlign='center'; fill('#fff'); ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('Do you want to suicide or not?',480,218); fill('rgba(255,255,255,.55)'); ctx.font='600 12px system-ui,sans-serif'; ctx.fillText('Press D to die  -  Esc or B to keep going',480,242);
+    for(const [k,lab,col,hov] of [['die','I regret nothing','#c8322d','#e0453f'],['keep','I want to kill more','#3a4150','#4b5465']]){ const b=MENU_BTN[k], on=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
       fill(on?hov:col); rrPath(ctx,b[0],b[1],b[2],b[3],10); ctx.fill(); fill('#fff'); ctx.font='800 15px system-ui,sans-serif'; ctx.fillText(lab,b[0]+b[2]/2,b[1]+29); }
     fill('rgba(255,255,255,.4)'); ctx.font='600 11px system-ui,sans-serif'; ctx.fillText('The game is paused',480,340); }
   if(over){ const vh=CH/HS, sc=score(), top=vh/2-150; fill('rgba(0,0,0,.76)'); ctx.fillRect(0,0,960,vh);
