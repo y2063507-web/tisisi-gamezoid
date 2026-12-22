@@ -23,6 +23,19 @@ canvas{display:block;background:#0d0e11;cursor:none;touch-action:none}
 #setup button:hover{background:#4a88f0}
 #setup .note{font-size:11.5px;opacity:.55;margin:10px 0 0;text-align:left;padding:0;min-height:1.2em}
 p{margin:0;font-size:13px;opacity:.7;text-align:center;padding:0 12px}
+#mbtn{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;width:46px;height:46px;border-radius:50%;border:2px solid #3a3d44;background:rgba(20,22,26,.88);color:#e8e8ee;font:700 20px system-ui,sans-serif;cursor:pointer}
+#mbtn:hover,#mbtn.on{border-color:#6aa8ff;color:#9fc3ff}
+#mpan{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:50;width:min(320px,calc(100vw - 28px));max-height:min(60vh,460px);display:none;flex-direction:column;background:rgba(20,22,26,.94);color:#e8e8ee;border:1px solid #3a3d44;border-radius:10px;font:13px system-ui,sans-serif;overflow:hidden}
+#mpan.open{display:flex}
+#mpan .mh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-weight:700;border-bottom:1px solid #2c2f36}
+#mpan .mlist{overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:4px;min-height:48px}
+#mpan button{font:inherit;color:inherit;background:#2a2d35;border:1px solid #3a3d44;border-radius:6px;padding:7px 10px;cursor:pointer;text-align:left}
+#mpan button:hover{border-color:#6aa8ff}
+#mpan button.cur{background:#1f3f7a;border-color:#6aa8ff}
+#mpan .mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mpan .mf{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid #2c2f36}
+#mpan .mf input[type=range]{flex:1;min-width:0}
+#mpan .mm{padding:10px;color:#9aa0ac;line-height:1.4}
 </style>
 </head>
 <body>
@@ -222,7 +235,7 @@ function goTo(h,tx,ty,spd,dt){
 /* ---------- Setup ---------- */
 let P,bullets,thrown,chairs,hiders,parts,stains,pulses,over,shake,flashT,noise,camX=0,camY=0;
 let swat,sBullets,intel,raid,clk,toasts,hurtT=0,menu=false,overWhy='',shots=0;
-const CFG={date:'April 16, 2007',startMin:9*60+39,arriveMin:9*60+51,secPerMin:15,count:6};     // edited in the setup screen (press T)
+const CFG={date:'April 16, 2013',startMin:9*60+39,arriveMin:9*60+51,secPerMin:15,count:6};     // edited in the setup screen (press T)
 function P_ang0(){ P.ang=-Math.PI/2-.35; }
 let bagDrop=null;
 const keys={}; let CW=1280,CH=720,PW=1,HS=1,msx=640,msy=360,mx=0,my=0,mdown=false;
@@ -847,7 +860,7 @@ function hud(){
   ctx.setTransform(HS,0,0,HS,0,0);            // HUD is laid out on a 960 x 540 grid and scaled to the real canvas
   const left=hiders.filter(h=>!h.down).length, fill=(c)=>ctx.fillStyle=c;
   fill('rgba(14,16,20,.8)'); rrPath(ctx,14,14,218,112,10); ctx.fill();
-  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; fill('rgba(255,255,255,.6)'); ctx.font='700 10px system-ui,sans-serif'; ctx.fillText('PEOPLE LEFT',26,32);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; fill('rgba(255,255,255,.6)'); ctx.font='700 10px system-ui,sans-serif'; ctx.fillText('HIDERS LEFT',26,32);
   fill('#fff'); ctx.font='800 28px system-ui,sans-serif'; ctx.fillText(String(left),26,60); const nw=ctx.measureText(String(left)).width;
   fill('rgba(255,255,255,.55)'); ctx.font='600 14px system-ui,sans-serif'; ctx.fillText(' / '+hiders.length,26+nw,60);
   const bar=(y,v,c,lab)=>{ fill('#3a3d44'); rrPath(ctx,26,y,132,8,4); ctx.fill(); if(v>0){ fill(c); rrPath(ctx,26,y,Math.max(8,132*clamp(v,0,1)),8,4); ctx.fill(); } fill('#cfd2d8'); ctx.font='600 10px system-ui,sans-serif'; ctx.fillText(lab,166,y+8); };
@@ -886,8 +899,8 @@ function hud(){
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx,cy,1.6,0,6.283); ctx.fill(); ctx.lineCap='butt'; }
   if(menu&&!over){ const x=msx/HS, y=msy/HS; fill('rgba(0,0,0,.6)'); ctx.fillRect(0,0,960,CH/HS);
     fill('#171a21'); rrPath(ctx,290,176,380,200,14); ctx.fill(); ctx.strokeStyle='#2b303b'; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.textAlign='center'; fill('#fff'); ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('Do you want to suicide or not?',480,218); fill('rgba(255,255,255,.55)'); ctx.font='600 12px system-ui,sans-serif'; ctx.fillText('Press D to die  -  Esc or B to keep going',480,242);
-    for(const [k,lab,col,hov] of [['die','I regret nothing','#c8322d','#e0453f'],['keep','I want to kill more','#3a4150','#4b5465']]){ const b=MENU_BTN[k], on=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
+    ctx.textAlign='center'; fill('#fff'); ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('Die or keep going?',480,218); fill('rgba(255,255,255,.55)'); ctx.font='600 12px system-ui,sans-serif'; ctx.fillText('Press D to die  -  Esc or B to keep going',480,242);
+    for(const [k,lab,col,hov] of [['die','DIE','#c8322d','#e0453f'],['keep','KEEP GOING','#3a4150','#4b5465']]){ const b=MENU_BTN[k], on=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
       fill(on?hov:col); rrPath(ctx,b[0],b[1],b[2],b[3],10); ctx.fill(); fill('#fff'); ctx.font='800 15px system-ui,sans-serif'; ctx.fillText(lab,b[0]+b[2]/2,b[1]+29); }
     fill('rgba(255,255,255,.4)'); ctx.font='600 11px system-ui,sans-serif'; ctx.fillText('The game is paused',480,340); }
   if(over){ const vh=CH/HS, sc=score(), top=vh/2-150; fill('rgba(0,0,0,.76)'); ctx.fillRect(0,0,960,vh);
@@ -952,6 +965,77 @@ $('setupForm').addEventListener('submit',e=>{ e.preventDefault();
 let last=performance.now();
 function loop(n){ const dt=Math.min(.033,(n-last)/1000); last=n; if(!setupOpen&&!menu) update(dt); sirenTick(dt); draw(); requestAnimationFrame(loop); }
 resize(); msx=CW/2; msy=CH/2; init(); started=true; requestAnimationFrame(loop);
+</script>
+<button id="mbtn" title="Music" aria-label="Music">&#9835;</button>
+<div id="mpan"><div class="mh"><span>Music</span><span id="mnow" style="font-weight:400;color:#9aa0ac">stopped</span></div>
+<div class="mlist" id="mlist"></div>
+<div class="mf" style="flex-wrap:wrap"><button id="mdir">Music folder</button><button id="madd">Add songs</button><button id="mstop">Stop</button><input id="mvol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volume" style="flex:1 1 100%"></div>
+<input id="mfile" type="file" accept="audio/*" multiple hidden><input id="mdirin" type="file" webkitdirectory multiple hidden></div>
+<script>
+/* Music panel: one button per song, named after the file without its extension.
+   Press "Music folder" once and pick your music folder: every audio file in it becomes a button, and files you add later
+   appear by themselves (the panel rescans every few seconds while open; Chrome/Edge remember the folder between visits).
+   Also auto-detects a music/ folder when the page is served by a server that lists directories. */
+(()=>{
+const DIR='music/', EXT=/\.(mp3|ogg|wav|m4a|aac|flac|opus|webm)$/i, $=id=>document.getElementById(id), label=n=>n.replace(/\.[^.]+$/,'');
+const tracks=[], bgm=new Audio(); let cur=null, msg='', folder=null, timer=0; bgm.volume=.5;
+const list=$('mlist'), now=$('mnow');
+function render(){
+  list.textContent='';
+  if(!tracks.length){ const d=document.createElement('div'); d.className='mm'; d.textContent='No songs found in the music folder yet. Add audio files there, or press Music folder to pick one.'; list.appendChild(d); }
+  for(const t of tracks){ const b=document.createElement('button'); b.className='mt'+(t===cur?' cur':''); b.textContent=(t===cur?'\u25A0  ':'\u25B6  ')+label(t.name); b.title=t.name;
+    b.onclick=()=>{ if(t===cur) stop(); else playTrack(t); b.blur(); }; list.appendChild(b); }
+  now.textContent=msg||(cur?'playing':'stopped');
+}
+function addTrack(name,url,f){ if(!name||tracks.some(t=>t.name===name)) return false; tracks.push({name,url,f}); tracks.sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true})); return true; }
+function playTrack(t){ cur=t; msg=''; bgm.src=t.url; bgm.play().catch(()=>{ msg='cannot play this file'; cur=null; render(); }); render(); }
+function stop(){ bgm.pause(); bgm.removeAttribute('src'); bgm.load(); cur=null; msg=''; render(); }
+bgm.addEventListener('ended',()=>{ cur=null; msg=''; render(); });
+/* remember the chosen folder between visits (File System Access API, Chrome/Edge) */
+const idb=()=>new Promise((res,rej)=>{ const r=indexedDB.open('seeky-music',1); r.onupgradeneeded=()=>r.result.createObjectStore('h'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+async function saveH(h){ try{ const d=await idb(); d.transaction('h','readwrite').objectStore('h').put(h,'dir'); }catch(e){} }
+async function loadH(){ try{ const d=await idb(); return await new Promise(res=>{ const q=d.transaction('h').objectStore('h').get('dir'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } }
+async function sync(){
+  if(!folder) return;
+  try{
+    if(await folder.queryPermission({mode:'read'})!=='granted'){ msg='press Music folder to reconnect'; render(); return; }
+    const seen=new Set(); let changed=false;
+    for await(const [n,h] of folder.entries()){ if(h.kind==='file'&&EXT.test(n)){ seen.add(n); if(!tracks.some(t=>t.name===n)) changed=addTrack(n,URL.createObjectURL(await h.getFile()),true)||changed; } }
+    for(let i=tracks.length-1;i>=0;i--) if(tracks[i].f&&!seen.has(tracks[i].name)&&tracks[i]!==cur){ URL.revokeObjectURL(tracks[i].url); tracks.splice(i,1); changed=true; }
+    if(msg==='press Music folder to reconnect'){ msg=''; changed=true; } if(changed) render();
+  }catch(e){}
+}
+async function scanListing(){   // works when served by a server that lists the music/ directory
+  try{ const r=await fetch(DIR); if(!r.ok) return; const d=new DOMParser().parseFromString(await r.text(),'text/html'); let ch=false;
+    for(const a of d.querySelectorAll('a[href]')){ const raw=a.getAttribute('href').split('?')[0].split('/').pop(); let n=''; try{ n=decodeURIComponent(raw); }catch(e){ continue; } if(EXT.test(n)) ch=addTrack(n,DIR+raw,false)||ch; }
+    if(ch) render(); }catch(e){}
+}
+const GITHUB_REPO='';   // optional 'owner/repo' override, only needed on a custom domain
+async function scanGitHub(){   // GitHub Pages cannot list folders, so ask the GitHub API what is in the music folder
+  let repo=GITHUB_REPO, segs=[];
+  const parts=location.pathname.split('/').slice(1,-1), host=location.hostname;
+  if(!repo&&/\.github\.io$/.test(host)){ const o=host.split('.')[0]; if(parts.length){ repo=o+'/'+parts[0]; segs=parts.slice(1); } else { repo=o+'/'+host; segs=[]; } }
+  else if(repo) segs=parts;
+  if(!repo) return;
+  const key='seeky-music-list', path=[...segs,'music'].join('/'); let names=null;
+  try{ const r=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path); if(r.ok){ names=(await r.json()).filter(x=>x.type==='file'&&EXT.test(x.name)).map(x=>x.name); try{ localStorage.setItem(key,JSON.stringify(names)); }catch(e){} } }catch(e){}
+  if(!names){ try{ names=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){} }
+  if(!names) return; let ch=false; for(const n of names) ch=addTrack(n,DIR+encodeURIComponent(n),false)||ch; if(ch) render();
+}
+$('mbtn').onclick=()=>{ const o=$('mpan').classList.toggle('open'); $('mbtn').classList.toggle('on',o); $('mbtn').blur();
+  clearInterval(timer); if(o){ sync(); scanListing(); timer=setInterval(()=>{ sync(); scanListing(); },4000); } };
+$('mdir').onclick=async e=>{ e.target.blur();
+  if(folder){ try{ if(await folder.queryPermission({mode:'read'})!=='granted'&&await folder.requestPermission({mode:'read'})==='granted'){ sync(); return; } }catch(x){} }
+  if(window.showDirectoryPicker){ try{ folder=await window.showDirectoryPicker({id:'seeky-music',mode:'read'}); saveH(folder); sync(); return; }catch(x){ if(x&&x.name==='AbortError') return; } }
+  $('mdirin').click(); };
+$('mdirin').onchange=e=>{ let ch=false; for(const f of e.target.files) if(EXT.test(f.name)) ch=addTrack(f.name,URL.createObjectURL(f),false)||ch; e.target.value=''; render(); };
+$('madd').onclick=e=>{ e.target.blur(); $('mfile').click(); };
+$('mfile').onchange=e=>{ for(const f of e.target.files) addTrack(f.name,URL.createObjectURL(f),false); e.target.value=''; render(); };
+$('mstop').onclick=e=>{ stop(); e.target.blur(); };
+$('mvol').oninput=e=>{ bgm.volume=+e.target.value; }; $('mvol').onchange=e=>e.target.blur();
+addEventListener('focus',()=>{ if($('mpan').classList.contains('open')) sync(); });
+loadH().then(h=>{ if(h){ folder=h; sync(); } }); scanListing(); scanGitHub(); render();
+})();
 </script>
 </body>
 </html>
