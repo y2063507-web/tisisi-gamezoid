@@ -847,7 +847,7 @@ function hud(){
   ctx.setTransform(HS,0,0,HS,0,0);            // HUD is laid out on a 960 x 540 grid and scaled to the real canvas
   const left=hiders.filter(h=>!h.down).length, fill=(c)=>ctx.fillStyle=c;
   fill('rgba(14,16,20,.8)'); rrPath(ctx,14,14,218,112,10); ctx.fill();
-  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; fill('rgba(255,255,255,.6)'); ctx.font='700 10px system-ui,sans-serif'; ctx.fillText('HIDERS LEFT',26,32);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; fill('rgba(255,255,255,.6)'); ctx.font='700 10px system-ui,sans-serif'; ctx.fillText('PEOPLE LEFT',26,32);
   fill('#fff'); ctx.font='800 28px system-ui,sans-serif'; ctx.fillText(String(left),26,60); const nw=ctx.measureText(String(left)).width;
   fill('rgba(255,255,255,.55)'); ctx.font='600 14px system-ui,sans-serif'; ctx.fillText(' / '+hiders.length,26+nw,60);
   const bar=(y,v,c,lab)=>{ fill('#3a3d44'); rrPath(ctx,26,y,132,8,4); ctx.fill(); if(v>0){ fill(c); rrPath(ctx,26,y,Math.max(8,132*clamp(v,0,1)),8,4); ctx.fill(); } fill('#cfd2d8'); ctx.font='600 10px system-ui,sans-serif'; ctx.fillText(lab,166,y+8); };
