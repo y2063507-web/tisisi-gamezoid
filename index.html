@@ -860,7 +860,7 @@ function hud(){
   ctx.setTransform(HS,0,0,HS,0,0);            // HUD is laid out on a 960 x 540 grid and scaled to the real canvas
   const left=hiders.filter(h=>!h.down).length, fill=(c)=>ctx.fillStyle=c;
   fill('rgba(14,16,20,.8)'); rrPath(ctx,14,14,218,112,10); ctx.fill();
-  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; fill('rgba(255,255,255,.6)'); ctx.font='700 10px system-ui,sans-serif'; ctx.fillText('PEOPLE LEFT',26,32);
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic'; fill('rgba(255,255,255,.6)'); ctx.font='700 10px system-ui,sans-serif'; ctx.fillText('HIDERS LEFT',26,32);
   fill('#fff'); ctx.font='800 28px system-ui,sans-serif'; ctx.fillText(String(left),26,60); const nw=ctx.measureText(String(left)).width;
   fill('rgba(255,255,255,.55)'); ctx.font='600 14px system-ui,sans-serif'; ctx.fillText(' / '+hiders.length,26+nw,60);
   const bar=(y,v,c,lab)=>{ fill('#3a3d44'); rrPath(ctx,26,y,132,8,4); ctx.fill(); if(v>0){ fill(c); rrPath(ctx,26,y,Math.max(8,132*clamp(v,0,1)),8,4); ctx.fill(); } fill('#cfd2d8'); ctx.font='600 10px system-ui,sans-serif'; ctx.fillText(lab,166,y+8); };
@@ -899,8 +899,8 @@ function hud(){
     ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(cx,cy,1.6,0,6.283); ctx.fill(); ctx.lineCap='butt'; }
   if(menu&&!over){ const x=msx/HS, y=msy/HS; fill('rgba(0,0,0,.6)'); ctx.fillRect(0,0,960,CH/HS);
     fill('#171a21'); rrPath(ctx,290,176,380,200,14); ctx.fill(); ctx.strokeStyle='#2b303b'; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.textAlign='center'; fill('#fff'); ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('Are you sure you want to suicide or not?',480,218); fill('rgba(255,255,255,.55)'); ctx.font='600 12px system-ui,sans-serif'; ctx.fillText('Press D to die  -  Esc or B to keep going',480,242);
-    for(const [k,lab,col,hov] of [['die','I regret nothing','#c8322d','#e0453f'],['keep','I want to kill more','#3a4150','#4b5465']]){ const b=MENU_BTN[k], on=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
+    ctx.textAlign='center'; fill('#fff'); ctx.font='800 22px system-ui,sans-serif'; ctx.fillText('Die or keep going?',480,218); fill('rgba(255,255,255,.55)'); ctx.font='600 12px system-ui,sans-serif'; ctx.fillText('Press D to die  -  Esc or B to keep going',480,242);
+    for(const [k,lab,col,hov] of [['die','DIE','#c8322d','#e0453f'],['keep','KEEP GOING','#3a4150','#4b5465']]){ const b=MENU_BTN[k], on=x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3];
       fill(on?hov:col); rrPath(ctx,b[0],b[1],b[2],b[3],10); ctx.fill(); fill('#fff'); ctx.font='800 15px system-ui,sans-serif'; ctx.fillText(lab,b[0]+b[2]/2,b[1]+29); }
     fill('rgba(255,255,255,.4)'); ctx.font='600 11px system-ui,sans-serif'; ctx.fillText('The game is paused',480,340); }
   if(over){ const vh=CH/HS, sc=score(), top=vh/2-150; fill('rgba(0,0,0,.76)'); ctx.fillRect(0,0,960,vh);
