@@ -27,7 +27,11 @@ p{margin:0;font-size:13px;opacity:.7;text-align:center;padding:0 12px}
 #mpan{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:50;width:min(320px,calc(100vw - 28px));max-height:min(60vh,460px);display:none;flex-direction:column;background:rgba(20,22,26,.94);color:#e8e8ee;border:1px solid #3a3d44;border-radius:10px;font:13px system-ui,sans-serif;overflow:hidden}
 #mpan.open{display:flex}
 #mpan .mh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;font-weight:700;border-bottom:1px solid #2c2f36}
-#mpan .mlist{overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:4px;min-height:48px}
+#mpan .mlist{overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:4px;min-height:48px;flex:1 1 auto}
+#mpan .mlist button{flex:0 0 auto}
+#mpan .ms{padding:8px 10px;border-bottom:1px solid #2c2f36}
+#mpan .ms input{box-sizing:border-box;width:100%;background:#14161a;color:#e8e8ee;border:1px solid #3a3d44;border-radius:6px;padding:7px 10px;font:13px system-ui,sans-serif;outline:0}
+#mpan .ms input:focus{border-color:#6aa8ff}
 #mpan button{font:inherit;color:inherit;background:#2a2d35;border:1px solid #3a3d44;border-radius:6px;padding:7px 10px;cursor:pointer;text-align:left}
 #mpan button:hover{border-color:#6aa8ff}
 #mpan button.cur{background:#1f3f7a;border-color:#6aa8ff}
@@ -73,7 +77,8 @@ const WPN = [
 const MAG = WPN[0].mag;
 const WIMG = WPN.map(w=>{ const im=new Image(); im.onload=()=>{ im._ok=true; }; im.src=w.img; return im; });
 const relT = ()=>WPN[P.w].rel;
-let drops=[];   // weapons lying on the floor: {i,x,y,ang,ammo,res}
+let drops=[], wbarT=3;   // wbarT: seconds the weapon bar stays visible after 1/2/3, wheel, Q or E
+const LIVE=new Image(); LIVE.onload=()=>{ LIVE._ok=true; }; LIVE.src='live.png';   // live.png (map folder) sits in the top right where the weapon bar fades out   // weapons lying on the floor: {i,x,y,ang,ammo,res}
 const ANX_SHOT = .022;       // anxiety added per shot (it used to be .06, far too fast)
 const NOISE_SHOT = .004;     // noise added per shot (0..1). Noise = how far a gunshot carries
 const NOISE_DECAY = .05;     // noise lost per second once you stop shooting for 1s
@@ -225,7 +230,7 @@ function placeChairs(){
   return out;
 }
 function init(){
-  drops=[];
+  drops=[]; wbarT=3;
   P={x:wx(MAP.playerSpawn[0]),y:wy(MAP.playerSpawn[1]),r:15,vx:0,vy:0,hp:100,anx:0,lastShot:9,dash:0,dcd:0,ddx:1,ddy:0,fireCd:0,ang:0,w:0,has:[true,true,true],res:WPN.map(x=>x.res||0),wa:WPN.map(x=>x.mag),ammo:WPN[0].mag,mag:WPN[0].mag,reload:0,skip:-1,hand:0,fl:[0,0],rc:[0,0],bag:false,click:-9};
   bagDrop=null;
   bullets=[];thrown=[];parts=[];stains=[];pulses=[];over=0;shake=0;flashT=0;noise=0;
@@ -533,17 +538,17 @@ function think(h,dt,d,see){
 /* ---------- Player ---------- */
 function spark(x,y,n,cols,sp){ for(let i=0;i<n;i++){ const a=rnd(0,6.283), v=rnd(.3,1)*sp; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.18,.4),max:.4,s:rnd(2,4.5),c:cols[i%cols.length]}); } }
 function switchWeapon(i){
-  if(!P||over||menu||i===P.w||!P.has[i]) return; if(P.has[P.w]) P.wa[P.w]=P.ammo; P.w=i; P.ammo=P.wa[i]; P.mag=WPN[i].mag; P.reload=0; P.fireCd=Math.max(P.fireCd,.35); }
-function cycleWeapon(dir){ if(!P) return; for(let k=1;k<=3;k++){ const n=((P.w+dir*k)%3+3)%3; if(P.has[n]){ switchWeapon(n); return; } } }
+  if(!P||over||menu||i===P.w||!P.has[i]) return; if(P.has[P.w]) P.wa[P.w]=P.ammo; P.w=i; P.ammo=P.wa[i]; P.mag=WPN[i].mag; P.reload=0; P.fireCd=Math.max(P.fireCd,.35); wbarT=2.5; }
+function cycleWeapon(dir){ if(!P) return; wbarT=2.5; for(let k=1;k<=3;k++){ const n=((P.w+dir*k)%3+3)%3; if(P.has[n]){ switchWeapon(n); return; } } }
 function dropWeapon(){                                              // Q (or automatic when the gun is completely empty)
   if(!P||over||menu||!P.has[P.w]) return; const i=P.w, a=P.ang; let x=P.x+Math.cos(a)*34, y=P.y+Math.sin(a)*34;
   if(hitIn(bulletRects,x,y,10)>=0){ x=P.x; y=P.y; }
-  drops.push({i,x,y,ang:rnd(0,6.283),ammo:P.ammo,res:P.res[i]}); P.has[i]=false; P.wa[i]=0; P.res[i]=0; P.reload=0;
+  wbarT=2.5; drops.push({i,x,y,ang:rnd(0,6.283),ammo:P.ammo,res:P.res[i]}); P.has[i]=false; P.wa[i]=0; P.res[i]=0; P.reload=0;
   const n=[0,1,2].find(k=>P.has[k]); if(n!==undefined){ P.w=n; P.ammo=P.wa[n]; P.mag=WPN[n].mag; P.fireCd=Math.max(P.fireCd,.35); } else P.ammo=0; }
 function nearDrop(){ if(!P) return -1; let b=-1,bd=64; drops.forEach((d,k)=>{ const q=Math.hypot(d.x-P.x,d.y-P.y); if(q<bd){ bd=q; b=k; } }); return b; }
 function pickupWeapon(){                                            // E
   if(!P||over||menu) return; const k=nearDrop(); if(k<0) return; const d=drops[k]; if(P.has[d.i]) return; drops.splice(k,1);
-  if(P.has[P.w]) P.wa[P.w]=P.ammo; P.has[d.i]=true; P.wa[d.i]=d.ammo; P.res[d.i]=d.res; P.w=d.i; P.ammo=d.ammo; P.mag=WPN[d.i].mag; P.reload=0; P.fireCd=Math.max(P.fireCd,.35); }
+  wbarT=2.5; if(P.has[P.w]) P.wa[P.w]=P.ammo; P.has[d.i]=true; P.wa[d.i]=d.ammo; P.res[d.i]=d.res; P.w=d.i; P.ammo=d.ammo; P.mag=WPN[d.i].mag; P.reload=0; P.fireCd=Math.max(P.fireCd,.35); }
 function fire(){
   const w=WPN[P.w], r=P.r, ca=Math.cos(P.ang), sa=Math.sin(P.ang), lx=r*(.1+w.len), ly=r*.5;
   const mxp=P.x+lx*ca-ly*sa, myp=P.y+lx*sa+ly*ca;                      // the muzzle sits at the end of the gun, held on the right
@@ -594,7 +599,7 @@ function update(dt){
   if(P.dash>0){ P.dash-=dt; move(P,P.ddx*930*dt,P.ddy*930*dt); }
   else { const k=Math.min(1,dt*14); P.vx+=(ix*315-P.vx)*k; P.vy+=(iy*315-P.vy)*k; move(P,P.vx*dt,P.vy*dt); }
   P.fireCd-=dt; P.lastShot+=dt; flashT-=dt; P.fl[0]-=dt; P.fl[1]-=dt; P.rc[0]=Math.max(0,P.rc[0]-dt*9); P.rc[1]=Math.max(0,P.rc[1]-dt*9);
-  if(P.reload>0){ P.reload-=dt; if(P.reload<=0){ P.reload=0; const t=Math.min(P.mag-P.ammo,P.res[P.w]); P.ammo+=t; P.res[P.w]-=t; } }
+  wbarT=Math.max(0,wbarT-dt); if(P.reload>0){ P.reload-=dt; if(P.reload<=0){ P.reload=0; const t=Math.min(P.mag-P.ammo,P.res[P.w]); P.ammo+=t; P.res[P.w]-=t; } }
   { const w=WPN[P.w]; if(P.has[P.w]&&P.fireCd<=0&&P.reload<=0&&P.ammo>0&&!over&&!menu&&((mdown&&w.auto)||T-P.click<.25)){ P.click=-9; fire(); } }     // automatic: hold the button; pump / semi-auto: one shot per click
   if(P.lastShot>.5) P.anx=Math.max(0,P.anx-.3*dt);
   if(P.lastShot>1) noise=Math.max(0,noise-NOISE_DECAY*dt);
@@ -965,12 +970,14 @@ function hud(){
   if(P.reload<=0){ fill('rgba(255,255,255,.5)'); ctx.textAlign='left'; ctx.font='800 10px system-ui,sans-serif'; ctx.fillText(WPN[P.w].name,ax+14,ay+18); }
   if(P.reload>0){ fill('#3a3d44'); rrPath(ctx,ax+14,ay+54,176,6,3); ctx.fill(); fill('#ffb020'); rrPath(ctx,ax+14,ay+54,Math.max(6,176*(1-P.reload/relT())),6,3); ctx.fill();
     ctx.font='700 10px system-ui,sans-serif'; fill('#ffd28a'); ctx.fillText('RELOADING '+P.reload.toFixed(1)+'s',ax+14,ay+18); } }
-  { const slots=[[760,12,190,57],[794,72,156,40],[794,115,156,36]];                        // weapon toolbar, top right
+  { const WA=Math.min(1,wbarT/.5);
+    if(LIVE._ok&&WA<1){ const bx=760,by=12,bw=190,bh=140, sc=Math.min(bw/LIVE.naturalWidth,bh/LIVE.naturalHeight); ctx.globalAlpha=1-WA; ctx.drawImage(LIVE,bx+bw-LIVE.naturalWidth*sc,by,LIVE.naturalWidth*sc,LIVE.naturalHeight*sc); ctx.globalAlpha=1; }
+    if(WA>0){ ctx.globalAlpha=WA; const slots=[[760,12,190,57],[794,72,156,40],[794,115,156,36]];                        // weapon toolbar, top right
     slots.forEach(([x,y,w,h],i)=>{ const on=i===P.w; fill(on?'rgba(30,34,42,.92)':'rgba(14,16,20,.72)'); rrPath(ctx,x,y,w,h,6); ctx.fill(); ctx.strokeStyle=on?'#ffd24a':'rgba(255,255,255,.28)'; ctx.lineWidth=on?2.4:1.4; ctx.stroke();
-      const im=WIMG[i]; ctx.globalAlpha=!P.has[i]?.18:on?1:.55;
+      const im=WIMG[i]; ctx.globalAlpha=WA*(!P.has[i]?.18:on?1:.55);
       if(im&&im._ok){ const sc=Math.min((w-30)/im.naturalWidth,(h-10)/im.naturalHeight); ctx.drawImage(im,x+(w-im.naturalWidth*sc)/2-6,y+(h-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc); }
       else { fill('#cfd2d8'); ctx.textAlign='center'; ctx.font='800 13px system-ui,sans-serif'; ctx.fillText(WPN[i].name,x+w/2-6,y+h/2+5); }
-      ctx.globalAlpha=1; fill(on?'#ffd24a':'rgba(255,255,255,.2)'); ctx.fillRect(x+w-20,y,20,16); fill(on?'#14161a':'#e6e8ec'); ctx.textAlign='center'; ctx.font='800 11px system-ui,sans-serif'; ctx.fillText(i+1,x+w-10,y+12); }); }
+      ctx.globalAlpha=WA; fill(on?'#ffd24a':'rgba(255,255,255,.2)'); ctx.fillRect(x+w-20,y,20,16); fill(on?'#14161a':'#e6e8ec'); ctx.textAlign='center'; ctx.font='800 11px system-ui,sans-serif'; ctx.fillText(i+1,x+w-10,y+12); }); ctx.globalAlpha=1; } }
   if(RD.on&&!over){ const rem=Math.max(0,RDC.time-RD.t), mm=Math.floor(rem/60), ss=String(Math.floor(rem%60)).padStart(2,'0');
     fill('rgba(14,16,20,.82)'); rrPath(ctx,300,12,360,46,10); ctx.fill(); ctx.textAlign='center';
     fill(RD.phase===0?'#9fc3ff':RD.phase===1?'#ffb020':'#7fe08a'); ctx.font='800 11px system-ui,sans-serif'; ctx.fillText(RD.phase===0?'HIDERS FACING AWAY - ENTER THE MAIN DOORWAY':RD.phase===1?'THE SCATTER':'THE PAUSE - EVERYONE FREEZES',480,30);
@@ -1061,6 +1068,7 @@ try{ StreamChat.start(); }catch(e){}   // fake stream chat on the right (press C
 </script>
 <button id="mbtn" title="Music" aria-label="Music">&#9835;</button>
 <div id="mpan"><div class="mh"><span>Music</span><span id="mnow" style="font-weight:400;color:#9aa0ac">stopped</span></div>
+<div class="ms"><input id="msearch" type="search" placeholder="Search songs..." autocomplete="off" spellcheck="false"></div>
 <div class="mlist" id="mlist"></div>
 <div class="mf" style="flex-wrap:wrap"><button id="mdir">Music folder</button><button id="madd">Add songs</button><button id="mstop">Stop</button><input id="mvol" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Volume" style="flex:1 1 100%"></div>
 <input id="mfile" type="file" accept="audio/*" multiple hidden><input id="mdirin" type="file" webkitdirectory multiple hidden></div>
@@ -1076,7 +1084,9 @@ const list=$('mlist'), now=$('mnow');
 function render(){
   list.textContent='';
   if(!tracks.length){ const d=document.createElement('div'); d.className='mm'; d.textContent='No songs found in the music folder yet. Add audio files there, or press Music folder to pick one.'; list.appendChild(d); }
-  for(const t of tracks){ const b=document.createElement('button'); b.className='mt'+(t===cur?' cur':''); b.textContent=(t===cur?'\u25A0  ':'\u25B6  ')+label(t.name); b.title=t.name;
+  const q=($('msearch').value||'').trim().toLowerCase(), shown=q?tracks.filter(t=>label(t.name).toLowerCase().includes(q)):tracks;
+  if(tracks.length&&!shown.length){ const d=document.createElement('div'); d.className='mm'; d.textContent='No song matches "'+q+'".'; list.appendChild(d); }
+  for(const t of shown){ const b=document.createElement('button'); b.className='mt'+(t===cur?' cur':''); b.textContent=(t===cur?'\u25A0  ':'\u25B6  ')+label(t.name); b.title=t.name;
     b.onclick=()=>{ if(t===cur) stop(); else playTrack(t); b.blur(); }; list.appendChild(b); }
   now.textContent=msg||(cur?'playing':'stopped');
 }
@@ -1128,6 +1138,8 @@ $('mdir').onclick=async e=>{ e.target.blur();
 $('mdirin').onchange=e=>{ let ch=false; for(const f of e.target.files) if(EXT.test(f.name)) ch=addTrack(f.name,URL.createObjectURL(f),false)||ch; e.target.value=''; render(); };
 $('madd').onclick=e=>{ e.target.blur(); $('mfile').click(); };
 $('mfile').onchange=e=>{ for(const f of e.target.files) addTrack(f.name,URL.createObjectURL(f),false); e.target.value=''; render(); };
+$('msearch').addEventListener('input',render);
+for(const ev of ['keydown','keyup','keypress']) $('msearch').addEventListener(ev,e=>{ e.stopPropagation(); if(ev==='keydown'&&(e.key==='Escape'||e.key==='Enter')) e.target.blur(); });   // typing here must not move the player or trigger game keys
 $('mstop').onclick=e=>{ stop(); e.target.blur(); };
 $('mvol').oninput=e=>{ bgm.volume=+e.target.value; }; $('mvol').onchange=e=>e.target.blur();
 addEventListener('focus',()=>{ if($('mpan').classList.contains('open')) sync(); });
