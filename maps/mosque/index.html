@@ -44,7 +44,7 @@ p{margin:0;font-size:13px;opacity:.7;text-align:center;padding:0 12px}
 <body>
 <script src="stream-chat.js"></script>
 <canvas id="c" width="1280" height="720"></canvas>
-<p>WASD move · Mouse aim · Hold click to shoot · R reload (3s) · Q drop · E pick up · Space / Shift dash (dodges chairs and bullets) · 1 / 2 / 3 or mouse wheel: weapons · B menu · M mute · Enter restart</p>
+<p>WASD move · Mouse aim · Hold click to shoot · R reload (3s) · Q drop · E pick up · J car · Space / Shift dash (dodges chairs and bullets) · 1 / 2 / 3 or mouse wheel: weapons · B menu · M mute · Enter restart</p>
 <div id="setup" hidden><form id="setupForm" autocomplete="off">
   <h1>Incident setup</h1><p class="sub">You start on the stairs. The clock stays put until your first shot, then police are on their way.</p>
   <label>Date shown on the clock<input id="fDate" type="text" maxlength="40"></label>
@@ -63,7 +63,7 @@ p{margin:0;font-size:13px;opacity:.7;text-align:center;padding:0 12px}
                    row groups (the aisles are the gaps between groups),  label = [x, baseline y, align]
    teachers      : desk / chair / monitor rects
    npcs          : [x, y] of every student (74, read off the green dots of the original image)               */
-const MAP = {"scale":2.5,"origin":[0,0],"size":[1329,736],"playerSpawn":[363,663],"hallRoot":[363,663],"swatDoors":[[110,304]],"walls":[[0,0,1329,8],[95,0,60,268],[95,340,60,300],[150,0,20,66],[165,8,1085,57],[1245,8,90,530],[985,533,350,210],[75,598,915,38],[59,689,782,47],[835,122,35,4],[910,122,45,4],[835,122,4,28],[846,126,6,177],[846,336,6,9],[846,382,6,85],[846,496,6,6],[951,122,4,125],[990,402,4,100],[850,497,145,5],[650,298,5,7],[650,332,5,8],[655,336,46,4],[730,336,116,4],[838,452,8,4],[694,497,156,5],[503,152,347,143],[497,135,8,165],[498,372,100,148],[598,462,96,58],[652,338,42,125],[376,450,112,72],[690,505,270,95],[960,505,25,95],[955,245,48,135],[1003,265,25,90],[925,148,26,118],[955,400,32,95],[838,386,17,62],[870,122,3,4],[901,122,9,4],[598,372,54,90]],"glass":[[873,122,28,4],[735,452,53,4],[802,452,36,4]],"windows":[],"doors":[[701,338,29],[696,452,36]],"rooms":[{"name":"East hall","rect":[850,122,145,380],"cols":[],"groups":[],"label":[853,132,"left"]},{"name":"Hall B","rect":[652,300,198,40],"cols":[],"groups":[],"label":[655,310,"left"]},{"name":"Hall C","rect":[694,340,156,114],"cols":[],"groups":[],"label":[697,350,"left"]},{"name":"Hall C2","rect":[694,454,156,46],"cols":[],"groups":[],"label":[697,464,"left"]},{"name":"Room D1","rect":[591,294,61,78],"cols":[],"groups":[],"label":[603,306,"left"]},{"name":"Lot","rect":[560,55,330,92],"cols":[],"groups":[],"label":[563,65,"left"]}],"teachers":[{"desk":[399.0,55.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[527.0,48.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[621.0,47.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[748.0,41.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[638.0,113.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[698.0,113.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[762.0,114.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[218.0,127.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[228.0,153.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[243.0,175.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[248.0,203.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[263.0,231.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[430.0,159.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[422.0,223.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[358.0,381.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[412.0,379.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[188.4,89.4,37.2,37.2],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[100.24000000000001,116.24000000000001,59.519999999999996,59.519999999999996],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[115.9,187.9,68.2,68.2],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[224.04,451.04,71.92,71.92],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[315.9,510.9,68.2,68.2],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[470.84,158.84,22.32,22.32],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[467.46,224.46,21.08,21.08],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[480.04,208.04,9.92,9.92],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[474.42,284.42,11.16,11.16],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[461.32,379.32,17.36,17.36],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[463.32,415.32,17.36,17.36],"chair":[0,0,0,0],"mon":[0,0,0,0]}],"npcs":[[722.0,81.0],[733.0,112.0],[732.0,424.0],[742.0,424.0],[859.0,189.0],[859.0,180.0],[859.0,198.0],[859.0,302.0],[859.0,170.0],[861.0,162.0],[863.0,153.0],[868.0,297.0],[870.0,156.0],[873.0,150.0],[875.0,296.0],[879.0,156.0],[881.0,490.0],[882.0,420.0],[885.0,472.0],[886.0,461.0],[886.0,483.0],[888.0,255.0],[888.0,263.0],[889.0,490.0],[892.0,152.0],[892.0,420.0],[892.0,477.0],[895.5,490.4],[898.0,471.0],[898.0,482.0],[899.0,147.0],[903.0,154.0],[913.0,473.0],[918.5,490.4],[921.0,469.0],[818.0,84.4],[767.6,88.4],[681.6,90.8],[877.4,173.6],[894.4,174.0],[899.6,174.0],[900.0,203.2],[888.4,215.2],[872.4,229.4],[901.6,231.6],[868.0,258.4],[903.6,265.2],[896.4,298.0],[915.6,306.8],[506.8,317.2],[690.8,322.0],[424.0,324.4],[486.4,326.4],[629.6,327.2],[896.8,344.4],[871.2,356.0],[514.0,361.6],[921.6,374.4],[774.4,379.2],[743.2,384.8],[915.6,409.2],[787.6,412.0],[912.4,440.8],[938.0,443.0],[756.8,471.2],[801.2,483.0],[774.4,483.6],[733.2,488.5]],"cars":[[428,70,0],[556,63,0],[650,62,0],[777,56,0],[652,132,1.5708],[712,132,1.5708],[776,133,1.5708],[240,146,-0.55],[250,172,-0.55],[265,194,-0.55],[270,222,-0.55],[285,250,-0.55],[452,178,-0.95],[436,242,-1.45],[372,400,1.5708],[426,398,1.5708]],"trees":[[207,108,30],[130,146,48],[150,222,55],[260,487,58],[350,545,55],[482,170,18],[478,235,17],[485,213,8],[480,290,9],[470,388,14],[472,424,14]],"carpets":[[850,150,100,235],[950,262,35,115],[855.5,385,94.5,112],[655,303,195,33],[697,341.5,151,110.5],[697,456,153,41],[590.5,293.5,61,78.5],[950,379,42,19]],"roofsDraw":[[503,152,347,143],[497,135,8,165],[498,372,100,148],[598,462,96,58],[652,338,42,125],[376,450,112,72],[690,505,270,95],[960,505,25,95],[598,372,54,90]],"blocksDraw":[[955,245,48,135],[1003,265,25,90],[925,148,26,118],[955,400,32,95],[838,386,17,62]],"wallsDraw":[[835,122,35,4],[910,122,45,4],[835,122,4,28],[846,126,6,177],[846,336,6,9],[846,382,6,85],[846,496,6,6],[951,122,4,125],[990,402,4,100],[850,497,145,5],[650,298,5,7],[650,332,5,8],[655,336,46,4],[730,336,116,4],[838,452,8,4],[694,497,156,5],[870,122,3,4],[901,122,9,4]],"escapes":[{"name":"path1","pts":[[877,203],[884,214],[891,232],[897,252],[903,272],[909,294],[916,318],[923,340],[932,358],[944,372],[958,388],[972,390],[990,391],[1011,388],[1032,380],[1048,366],[1058,345],[1064,322],[1068,298],[1076,276],[1088,256],[1097,248]]},{"name":"path2","pts":[[872,457],[872,436],[876,418],[886,402],[900,391],[916,386],[936,385],[958,388],[972,390],[990,391],[1011,388],[1032,380],[1048,366],[1058,345],[1064,322],[1068,298],[1076,276],[1088,256],[1097,248]]},{"name":"window","pts":[[887,138,1],[887,110],[887,82]]},{"name":"gate","pts":[[160,304],[110,304],[62,304]]}],"links":[[849,312],[849,326],[849,350],[849,364],[849,378],[849,470],[849,481],[849,492],[715,330],[715,347],[795,447],[795,461],[715,447],[715,461]],"doorsDraw":[[701,338.4,29,2.2],[848.4,343,2.6,42],[847.2,467,2.6,29],[696.5,452.2,36,2.2]],"round":{"time":180,"main":"Room D1","minScatter":8,"outsideFor":3,"escape":0.02,"side":["Room D1","Hall C2"],"sideRoom":0.35,"sideReach":130,"stay":70}};
+const MAP = {"scale":2.5,"origin":[0,0],"size":[1329,736],"playerSpawn":[363,663],"hallRoot":[363,663],"swatDoors":[[110,304]],"walls":[[0,0,1329,8],[95,0,60,268],[95,340,60,300],[150,0,20,66],[165,8,1085,57],[1245,8,90,530],[985,533,350,210],[75,598,915,38],[59,689,782,47],[835,122,35,4],[910,122,45,4],[835,122,4,28],[846,126,6,177],[846,336,6,9],[846,382,6,85],[846,496,6,6],[951,122,4,125],[990,402,4,100],[850,497,145,5],[650,298,5,7],[650,332,5,8],[655,336,46,4],[730,336,116,4],[838,452,8,4],[694,497,156,5],[503,152,347,143],[497,135,8,165],[498,372,100,148],[598,462,96,58],[652,338,42,125],[376,450,112,72],[690,505,270,95],[960,505,25,95],[955,245,48,135],[1003,265,25,90],[925,148,26,118],[955,400,32,95],[838,386,17,62],[870,122,3,4],[901,122,9,4],[598,372,54,90]],"glass":[[873,122,28,4],[735,452,53,4],[802,452,36,4]],"windows":[],"doors":[[701,338,29],[696,452,36]],"rooms":[{"name":"East hall","rect":[850,122,145,380],"cols":[],"groups":[],"label":[853,132,"left"]},{"name":"Hall B","rect":[652,300,198,40],"cols":[],"groups":[],"label":[655,310,"left"]},{"name":"Hall C","rect":[694,340,156,114],"cols":[],"groups":[],"label":[697,350,"left"]},{"name":"Hall C2","rect":[694,454,156,46],"cols":[],"groups":[],"label":[697,464,"left"]},{"name":"Room D1","rect":[591,294,61,78],"cols":[],"groups":[],"label":[603,306,"left"]},{"name":"Lot","rect":[560,55,330,92],"cols":[],"groups":[],"label":[563,65,"left"]}],"teachers":[{"desk":[399.0,55.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[527.0,48.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[621.0,47.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[748.0,41.0,58,30],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[638.0,113.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[698.0,113.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[762.0,114.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[218.0,127.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[228.0,153.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[243.0,175.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[248.0,203.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[263.0,231.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[430.0,159.0,44,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[422.0,223.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[358.0,381.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[412.0,379.0,28,38],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[188.4,89.4,37.2,37.2],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[100.24000000000001,116.24000000000001,59.519999999999996,59.519999999999996],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[115.9,187.9,68.2,68.2],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[224.04,451.04,71.92,71.92],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[315.9,510.9,68.2,68.2],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[470.84,158.84,22.32,22.32],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[467.46,224.46,21.08,21.08],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[480.04,208.04,9.92,9.92],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[474.42,284.42,11.16,11.16],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[461.32,379.32,17.36,17.36],"chair":[0,0,0,0],"mon":[0,0,0,0]},{"desk":[463.32,415.32,17.36,17.36],"chair":[0,0,0,0],"mon":[0,0,0,0]}],"npcs":[[722.0,81.0],[733.0,112.0],[732.0,424.0],[742.0,424.0],[859.0,189.0],[859.0,180.0],[859.0,198.0],[859.0,302.0],[859.0,170.0],[861.0,162.0],[863.0,153.0],[868.0,297.0],[870.0,156.0],[873.0,150.0],[875.0,296.0],[879.0,156.0],[881.0,490.0],[882.0,420.0],[885.0,472.0],[886.0,461.0],[886.0,483.0],[888.0,255.0],[888.0,263.0],[889.0,490.0],[892.0,152.0],[892.0,420.0],[892.0,477.0],[895.5,490.4],[898.0,471.0],[898.0,482.0],[899.0,147.0],[903.0,154.0],[913.0,473.0],[918.5,490.4],[921.0,469.0],[818.0,84.4],[767.6,88.4],[681.6,90.8],[877.4,173.6],[894.4,174.0],[899.6,174.0],[900.0,203.2],[888.4,215.2],[872.4,229.4],[901.6,231.6],[868.0,258.4],[903.6,265.2],[896.4,298.0],[915.6,306.8],[506.8,317.2],[690.8,322.0],[424.0,324.4],[486.4,326.4],[629.6,327.2],[896.8,344.4],[871.2,356.0],[514.0,361.6],[921.6,374.4],[774.4,379.2],[743.2,384.8],[915.6,409.2],[787.6,412.0],[912.4,440.8],[938.0,443.0],[756.8,471.2],[801.2,483.0],[774.4,483.6],[733.2,488.5]],"cars":[[428,70,0],[556,63,0],[650,62,0],[777,56,0],[652,132,1.5708],[712,132,1.5708],[776,133,1.5708],[240,146,-0.55],[250,172,-0.55],[265,194,-0.55],[270,222,-0.55],[285,250,-0.55],[452,178,-0.95],[436,242,-1.45],[372,400,1.5708],[426,398,1.5708],[454,657,0,100,42]],"trees":[[207,108,30],[130,146,48],[150,222,55],[260,487,58],[350,545,55],[482,170,18],[478,235,17],[485,213,8],[480,290,9],[470,388,14],[472,424,14]],"carpets":[[850,150,100,235],[950,262,35,115],[855.5,385,94.5,112],[655,303,195,33],[697,341.5,151,110.5],[697,456,153,41],[590.5,293.5,61,78.5],[950,379,42,19]],"roofsDraw":[[503,152,347,143],[497,135,8,165],[498,372,100,148],[598,462,96,58],[652,338,42,125],[376,450,112,72],[690,505,270,95],[960,505,25,95],[598,372,54,90]],"blocksDraw":[[955,245,48,135],[1003,265,25,90],[925,148,26,118],[955,400,32,95],[838,386,17,62]],"wallsDraw":[[835,122,35,4],[910,122,45,4],[835,122,4,28],[846,126,6,177],[846,336,6,9],[846,382,6,85],[846,496,6,6],[951,122,4,125],[990,402,4,100],[850,497,145,5],[650,298,5,7],[650,332,5,8],[655,336,46,4],[730,336,116,4],[838,452,8,4],[694,497,156,5],[870,122,3,4],[901,122,9,4]],"escapes":[{"name":"path1","pts":[[877,203],[884,214],[891,232],[897,252],[903,272],[909,294],[916,318],[923,340],[932,358],[944,372],[958,388],[972,390],[990,391],[1011,388],[1032,380],[1048,366],[1058,345],[1064,322],[1068,298],[1076,276],[1088,256],[1097,248]]},{"name":"path2","pts":[[872,457],[872,436],[876,418],[886,402],[900,391],[916,386],[936,385],[958,388],[972,390],[990,391],[1011,388],[1032,380],[1048,366],[1058,345],[1064,322],[1068,298],[1076,276],[1088,256],[1097,248]]},{"name":"window","pts":[[887,138,1],[887,110],[887,82]]},{"name":"gate","pts":[[160,304],[110,304],[62,304]]}],"links":[[849,312],[849,326],[849,350],[849,364],[849,378],[849,470],[849,481],[849,492],[715,330],[715,347],[795,447],[795,461],[715,447],[715,461]],"doorsDraw":[[701,338.4,29,2.2],[848.4,343,2.6,42],[847.2,467,2.6,29],[696.5,452.2,36,2.2]],"round":{"time":180,"main":"Room D1","minScatter":8,"outsideFor":3,"escape":0.02,"side":["Room D1","Hall C2"],"sideRoom":0.35,"sideReach":130,"stay":70}};
 /* ======================================================================= */
 
 /* ---------- Tuning ---------- */
@@ -78,6 +78,26 @@ const MAG = WPN[0].mag;
 const WIMG = WPN.map(w=>{ const im=new Image(); im.onload=()=>{ im._ok=true; }; im.src=w.img; return im; });
 const relT = ()=>WPN[P.w].rel;
 let drops=[], wbarT=3;   // wbarT: seconds the weapon bar stays visible after 1/2/3, wheel, Q or E
+let mags=[];   // empty magazines lying on the floor (kept until the round is over)
+const MAGIMGS=[], MAGSEEN=new Set(), IMGEXT=/\.(png|jpe?g|webp|gif)$/i;
+function addMagImg(url){ if(MAGSEEN.has(url)) return; MAGSEEN.add(url); const im=new Image(); im.onload=()=>{ if(im.naturalWidth) MAGIMGS.push(im); }; im.src=url; }
+(async function findMags(){          // every picture in this map's mags/ folder is a possible dropped magazine
+  try{ const r=await fetch('mags/'); if(r.ok){ const d=new DOMParser().parseFromString(await r.text(),'text/html'); for(const a of d.querySelectorAll('a[href]')){ const raw=a.getAttribute('href').split('?')[0].split('/').pop(); let n=''; try{ n=decodeURIComponent(raw); }catch(e){ continue; } if(IMGEXT.test(n)) addMagImg('mags/'+raw); } } }catch(e){}
+  if(!MAGIMGS.length&&!MAGSEEN.size){                                  // GitHub Pages cannot list folders: ask the GitHub API (same trick as the music folder)
+    try{ const host=location.hostname, parts=location.pathname.split('/').slice(1,-1).map(x=>{ try{ return decodeURIComponent(x); }catch(e){ return x; } });
+      if(/\.github\.io$/.test(host)&&parts.length){ const repo=host.split('.')[0]+'/'+parts[0], path=[...parts.slice(1),'mags'].map(encodeURIComponent).join('/');
+        const r=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path); if(r.ok) for(const f of await r.json()) if(f.type==='file'&&IMGEXT.test(f.name)) addMagImg('mags/'+encodeURIComponent(f.name)); } }catch(e){}
+  }
+  if(!MAGSEEN.size) for(let n=1;n<=12;n++){ addMagImg('mags/mag'+n+'.png'); addMagImg('mags/'+n+'.png'); }   // last resort: mag1.png, mag2.png ... or 1.png, 2.png ...
+})();
+function dropMag(){
+  const a=P.ang, r=P.r, side=a+1.5708, spd=rnd(210,300), da=side+rnd(-.5,.5);
+  mags.push({x:P.x+Math.cos(a)*r*.6+Math.cos(side)*r*.5,y:P.y+Math.sin(a)*r*.6+Math.sin(side)*r*.5,vx:Math.cos(da)*spd+P.vx*.3,vy:Math.sin(da)*spd+P.vy*.3,rot:rnd(0,6.283),spin:rnd(-9,9),img:MAGIMGS.length?MAGIMGS[Math.floor(Math.random()*MAGIMGS.length)]:null,mv:true});
+  if(mags.length>400) mags.shift(); }
+function startReload(){ P.reload=relT(); if(P.w>0) dropMag(); }
+function updateMags(dt){ for(const m of mags){ if(!m.mv) continue; const nx=m.x+m.vx*dt, ny=m.y+m.vy*dt;
+    if(hitIn(bulletRects,nx,ny,3)>=0){ m.vx=m.vy=0; m.spin=0; m.mv=false; continue; }
+    m.x=nx; m.y=ny; const f=Math.exp(-5*dt); m.vx*=f; m.vy*=f; m.spin*=Math.exp(-4*dt); m.rot+=m.spin*dt; if(Math.hypot(m.vx,m.vy)<5){ m.mv=false; m.vx=m.vy=0; } } }
 const LIVE=new Image(); LIVE.onload=()=>{ LIVE._ok=true; }; LIVE.src='live.png';   // live.png (map folder) sits in the top right where the weapon bar fades out   // weapons lying on the floor: {i,x,y,ang,ammo,res}
 const ANX_SHOT = .022;       // anxiety added per shot (it used to be .06, far too fast)
 const NOISE_SHOT = .004;     // noise added per shot (0..1). Noise = how far a gunshot carries
@@ -230,8 +250,8 @@ function placeChairs(){
   return out;
 }
 function init(){
-  drops=[]; wbarT=3;
-  P={x:wx(MAP.playerSpawn[0]),y:wy(MAP.playerSpawn[1]),r:15,vx:0,vy:0,hp:100,anx:0,lastShot:9,dash:0,dcd:0,ddx:1,ddy:0,fireCd:0,ang:0,w:0,has:[true,true,true],res:WPN.map(x=>x.res||0),wa:WPN.map(x=>x.mag),ammo:WPN[0].mag,mag:WPN[0].mag,reload:0,skip:-1,hand:0,fl:[0,0],rc:[0,0],bag:false,click:-9};
+  drops=[]; mags=[]; wbarT=3;
+  P={x:wx(MAP.playerSpawn[0]),y:wy(MAP.playerSpawn[1]),r:15,vx:0,vy:0,hp:100,anx:0,lastShot:9,dash:0,dcd:0,ddx:1,ddy:0,fireCd:0,ang:0,w:0,has:[true,true,false],res:WPN.map((x,i)=>i===2?0:(x.res||0)),wa:WPN.map((x,i)=>i===2?0:x.mag),ammo:WPN[0].mag,mag:WPN[0].mag,reload:0,skip:-1,hand:0,fl:[0,0],rc:[0,0],bag:false,click:-9};
   bagDrop=null;
   bullets=[];thrown=[];parts=[];stains=[];pulses=[];over=0;shake=0;flashT=0;noise=0;
   menu=false;overWhy='';shots=0;sirenVol=0;if(SFX.siren&&!SFX.siren.paused){ SFX.siren.pause(); SFX.siren.currentTime=0; }swat=[];sBullets=[];intel=null;raid={wave:0,deadAt:null,warned:false,ping:SWAT_PING};clk={t:CFG.startMin,run:false};toasts=[];hurtT=0;P_ang0();for(const ev of SCRIPT_EVENTS) ev.done=false;for(const d of DOORS) resetDoor(d);
@@ -361,9 +381,16 @@ function wallsBetween(a,b){ const d=dist(a,b), n=Math.ceil(d/10); let c=0, insid
               The rest drop low and hide where they are, or slip into a small side room to break line of sight.
    2  PAUSE   the seeker steps back outside the main entrance for a few seconds: remaining runners clear out by the open side paths,
               everyone left inside freezes completely still until the timer runs out (MAP.round.time seconds from the start).             */
-const RD = {on:!!MAP.round, phase:0, t:0, outT:0, winT:0, d1:-1};
+const RD = {on:!!MAP.round, phase:0, t:0, outT:0, winT:0, d1:-1, timeOut:false};
+/* Your car (parked at the spawn): press J next to it to take RIFLE 2 (once). The blue guide line shows the way back to the car when the timer runs out or every weapon is out of ammo. */
+const CAR={cx:454,cy:657,l:100,w:42}, CARBOX=()=>({x0:wx(CAR.cx-CAR.l/2),x1:wx(CAR.cx+CAR.l/2),y0:wy(CAR.cy-CAR.w/2),y1:wy(CAR.cy+CAR.w/2)});
+const EXIT_ROUTE=[[953,348],[600,358],[497,378],[235,334],[83,346],[83,712],[98,731],[331,731],[440,725]].map(([x,y])=>[x*.906,y*.906]);   // mosque -> car, map units
+let carGot=false, guideA=0;
+function nearCar(){ if(!P) return false; const b=CARBOX(), dx=Math.max(b.x0-P.x,0,P.x-b.x1), dy=Math.max(b.y0-P.y,0,P.y-b.y1); return Math.hypot(dx,dy)<=P.r+26; }
+function ammoLeft(){ let n=0; for(let i=0;i<3;i++) if(P.has[i]) n+=(i===P.w?P.ammo:P.wa[i])+(P.res[i]||0); for(const d of drops) n+=d.ammo+d.res; return n; }
+function takeFromCar(){ if(!P||over||menu||carGot||!nearCar()) return; carGot=true; wbarT=2.5; if(P.has[P.w]) P.wa[P.w]=P.ammo; P.has[2]=true; P.wa[2]=WPN[2].mag; P.res[2]=WPN[2].res; P.w=2; P.ammo=P.wa[2]; P.mag=WPN[2].mag; P.reload=0; P.fireCd=Math.max(P.fireCd,.35); }
 const RDC = MAP.round||{};
-function rdReset(){ RD.phase=0; RD.t=0; RD.outT=0; RD.winT=0; RD.d1=roomsW.findIndex(r=>r.name===RDC.main); }
+function rdReset(){ RD.timeOut=false; carGot=false; guideA=0; RD.phase=0; RD.t=0; RD.outT=0; RD.winT=0; RD.d1=roomsW.findIndex(r=>r.name===RDC.main); }
 function rdSay(k,n){ try{ StreamChat.react(k,n||2,true); }catch(e){} }
 function rdAssign(h){
   let best=null,bd=1e9,bi=0;                                          // join the escape path at the waypoint nearest to where this hider stands
@@ -390,7 +417,8 @@ function rdUpdate(dt){
   if(RD.phase===0){ if(roomAt(P.x,P.y)===RD.d1) rdBegin(); return; }
   RD.t+=dt; RD.outT=roomAt(P.x,P.y)<0?RD.outT+dt:0;
   if(RD.phase===1&&RD.t>=RDC.minScatter&&RD.outT>=RDC.outsideFor) rdPause();
-  if(RD.t>=RDC.time){ over=1; overWhy='time'; rdSay('timeup',3); }
+  if(RD.t>=RDC.time&&!RD.timeOut){ RD.timeOut=true; if(RD.phase<2) rdPause(); rdSay('timeup',3); }
+  if(RD.timeOut&&nearCar()){ over=1; overWhy='time'; }          // time is up: walk back to your car to finish the round
 }
 const hearReach=()=>HEAR_R0+noise*HEAR_R1;
 function hearShot(){            // a shot is only heard within its reach: about a room at first, farther as noise builds up
@@ -588,6 +616,7 @@ function updateCamera(dt,snap){
   mx=camX+msx/PW; my=camY+msy/PW;
 }
 function update(dt){
+  updateMags(dt);
   T+=dt;
   updateCamera(dt,false);
   for(const p of parts){ p.life-=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.9; p.vy*=.9; if(p.life<=0&&p.stain) addStain(p.x,p.y,p.s*.8,p.c==='#7d0e13'); } parts=parts.filter(p=>p.life>0);
@@ -822,7 +851,7 @@ function buildBG(){
     for(let i=0;i<Math.max(8,r*.9);i++){ const a=rn()*6.283, d=rn()*r*.78, q=r*(.16+rn()*.2); c.fillStyle=['#5f9059','#6f9f66','#3f6b44','#557f50'][i%4]; c.beginPath(); c.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,q,0,6.283); c.fill(); } };
   for(const [x,y,r] of MAP.trees) if(r<=20) tree(x,y,r);
   // --- cars
-  for(const [x,y,a] of MAP.cars){ const l=56,w=26; c.save(); c.translate(x,y); c.rotate(a);
+  for(const [x,y,a,L,W] of MAP.cars){ const l=L||56,w=W||26; c.save(); c.translate(x,y); c.rotate(a);
     c.fillStyle='rgba(0,0,0,.32)'; rr(-l/2+3,-w/2+5,l,w,10); c.fill();
     c.fillStyle='#f3f5f7'; c.strokeStyle='#6a7480'; c.lineWidth=1.3; rr(-l/2,-w/2,l,w,10); c.fill(); c.stroke();
     c.fillStyle='#2e343c'; poly([[l*.10,-w*.37],[l*.31,-w*.27],[l*.31,w*.27],[l*.10,w*.37]],'#2e343c'); poly([[-l*.33,-w*.27],[-l*.2,-w*.37],[-l*.2,w*.37],[-l*.33,w*.27]],'#2e343c');
@@ -922,6 +951,18 @@ function draw(){
       if(im&&im._ok){ const sc=Math.min(52/im.naturalWidth,26/im.naturalHeight); ctx.drawImage(im,-im.naturalWidth*sc/2,-im.naturalHeight*sc/2,im.naturalWidth*sc,im.naturalHeight*sc); }
       else { ctx.fillStyle='#000'; ctx.fillRect(-18,-3,36,6); if(d.i===0){ ctx.fillStyle='#2b2b2b'; ctx.fillRect(-4,3,14,3); } }
       ctx.restore(); if(k===nd){ ctx.strokeStyle='rgba(255,210,74,.9)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(d.x,d.y,30,0,6.283); ctx.stroke(); } }); }
+  for(const m of mags){ ctx.save(); ctx.translate(m.x,m.y); ctx.rotate(m.rot);
+    if(m.img){ const sc=26/Math.max(m.img.naturalWidth,m.img.naturalHeight); ctx.drawImage(m.img,-m.img.naturalWidth*sc/2,-m.img.naturalHeight*sc/2,m.img.naturalWidth*sc,m.img.naturalHeight*sc); }
+    else { ctx.fillStyle='#262a30'; ctx.fillRect(-4,-9,8,18); ctx.fillStyle='#4a515b'; ctx.fillRect(-4,-9,8,3); }
+    ctx.restore(); }
+  { const on=!over&&(RD.timeOut||ammoLeft()<=0); guideA=clamp(guideA+(on?1:-1)*.05,0,1);
+    if(guideA>0){ const R=EXIT_ROUTE.map(([x,y])=>[wx(x),wy(y)]); ctx.save(); ctx.globalAlpha=guideA*(.88+.12*Math.sin(T*4)); ctx.lineJoin='round'; ctx.lineCap='round';
+      const path=()=>{ ctx.beginPath(); ctx.moveTo(R[0][0],R[0][1]); for(let i=1;i<R.length-1;i++) ctx.arcTo(R[i][0],R[i][1],R[i+1][0],R[i+1][1],55); ctx.lineTo(R[R.length-1][0],R[R.length-1][1]); };
+      path(); ctx.strokeStyle='rgba(40,90,255,.28)'; ctx.lineWidth=26; ctx.stroke();
+      path(); ctx.strokeStyle='#2f62ff'; ctx.lineWidth=11; ctx.stroke();
+      path(); ctx.strokeStyle='rgba(210,228,255,.9)'; ctx.lineWidth=3.5; ctx.setLineDash([22,34]); ctx.lineDashOffset=-T*90; ctx.stroke(); ctx.setLineDash([]);
+      const e=R[R.length-1], q=R[R.length-2], a=Math.atan2(e[1]-q[1],e[0]-q[0]); ctx.translate(e[0],e[1]); ctx.rotate(a); ctx.fillStyle='#2f62ff'; ctx.strokeStyle='#dbe7ff'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(24,0); ctx.lineTo(-10,-22); ctx.lineTo(-10,22); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); } }
   drawPlayer();
   for(const p of parts){ ctx.globalAlpha=clamp(p.life/p.max,0,1); ctx.fillStyle=p.c; ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s); } ctx.globalAlpha=1;
   ctx.restore();
@@ -980,9 +1021,11 @@ function hud(){
       ctx.globalAlpha=WA; fill(on?'#ffd24a':'rgba(255,255,255,.2)'); ctx.fillRect(x+w-20,y,20,16); fill(on?'#14161a':'#e6e8ec'); ctx.textAlign='center'; ctx.font='800 11px system-ui,sans-serif'; ctx.fillText(i+1,x+w-10,y+12); }); ctx.globalAlpha=1; } }
   if(RD.on&&!over){ const rem=Math.max(0,RDC.time-RD.t), mm=Math.floor(rem/60), ss=String(Math.floor(rem%60)).padStart(2,'0');
     fill('rgba(14,16,20,.82)'); rrPath(ctx,300,12,360,46,10); ctx.fill(); ctx.textAlign='center';
-    fill(RD.phase===0?'#9fc3ff':RD.phase===1?'#ffb020':'#7fe08a'); ctx.font='800 11px system-ui,sans-serif'; ctx.fillText(RD.phase===0?'HIDERS FACING AWAY - ENTER THE MAIN DOORWAY':RD.phase===1?'THE SCATTER':'THE PAUSE - EVERYONE FREEZES',480,30);
+    fill(RD.timeOut?'#ff6a5a':RD.phase===0?'#9fc3ff':RD.phase===1?'#ffb020':'#7fe08a'); ctx.font='800 11px system-ui,sans-serif'; ctx.fillText(RD.timeOut?"TIME'S UP - RETURN TO YOUR CAR":RD.phase===0?'HIDERS FACING AWAY - ENTER THE MAIN DOORWAY':RD.phase===1?'THE SCATTER':'THE PAUSE - EVERYONE FREEZES',480,30);
     fill('#fff'); ctx.font='800 20px system-ui,sans-serif'; ctx.fillText(RD.phase===0?mm+':'+ss:(mm+':'+ss),480,51); }
   if(P.has[P.w]&&P.ammo===0&&P.res[P.w]>0&&P.reload<=0&&!over&&Math.floor(T*3)%2===0){ ctx.textAlign='center'; ctx.font='800 22px system-ui,sans-serif'; fill('#ff5a4a'); ctx.fillText('PRESS R TO RELOAD',480,CH/HS-110); }
+  if(!over&&nearCar()&&!carGot){ ctx.textAlign='center'; ctx.font='800 16px system-ui,sans-serif'; fill('#9fc3ff'); ctx.fillText('PRESS J TO TAKE RIFLE 2 FROM THE CAR',480,CH/HS-165); }
+  if(!over&&guideA>.3){ ctx.textAlign='center'; ctx.font='800 15px system-ui,sans-serif'; fill('#7fa8ff'); ctx.fillText(RD.timeOut?"TIME'S UP - GET BACK TO YOUR CAR":(carGot?'OUT OF AMMO - FOLLOW THE LINE TO YOUR CAR':'OUT OF AMMO - FOLLOW THE LINE, RIFLE 2 IS IN THE CAR (J)'),480,CH/HS-190); }
   { const nd=nearDrop(); if(nd>=0&&!over){ ctx.textAlign='center'; ctx.font='800 16px system-ui,sans-serif'; fill('#ffd24a'); ctx.fillText('PRESS E TO PICK UP '+WPN[drops[nd].i].name+' ('+drops[nd].ammo+(WPN[drops[nd].i].res?' + '+drops[nd].res:'')+')',480,CH/HS-140); } }
   // crosshair (spread grows with anxiety)
   { const cx=msx/HS, cy=msy/HS, gap=7+P.anx*20+(flashT>0?4:0); ctx.strokeStyle='rgba(10,10,10,.85)'; ctx.lineWidth=4; ctx.lineCap='round';
@@ -1028,9 +1071,10 @@ addEventListener('keydown',e=>{
   if(kmap[e.code]){keys[kmap[e.code]]=true;e.preventDefault();}
   if((e.code==='Space'||e.code==='ShiftLeft'||e.code==='ShiftRight')&&!over&&P.dcd<=0){ P.dash=.16; P.dcd=.9; e.preventDefault(); }
   if(e.code==='Enter') init();
-  if(e.code==='KeyR'&&!e.repeat){ if(over) init(); else if(P.has[P.w]&&WPN[P.w].rel>0&&P.reload<=0&&P.ammo<P.mag&&P.res[P.w]>0) P.reload=relT(); }
+  if(e.code==='KeyR'&&!e.repeat){ if(over) init(); else if(P.has[P.w]&&WPN[P.w].rel>0&&P.reload<=0&&P.ammo<P.mag&&P.res[P.w]>0) startReload(); }
   if(e.code==='KeyQ'&&!e.repeat) dropWeapon();
   if(e.code==='KeyE'&&!e.repeat) pickupWeapon();
+  if(e.code==='KeyJ'&&!e.repeat) takeFromCar();
   if(!e.repeat&&(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3')) switchWeapon(+e.code.slice(5)-1);
 });
 addEventListener('keyup',e=>{ if(kmap[e.code]) keys[kmap[e.code]]=false; });
