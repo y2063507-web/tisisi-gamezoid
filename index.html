@@ -173,18 +173,17 @@ loadH().then(h=>{ if(h){ folder=h; sync(); } }); scanListing(); scanGitHub(); re
 <script>
 /* =====================  MAIN MENU  =====================
    This page is only the menu (title screen, settings, map select) plus the music player.
-   ADDING A MAP = just add a folder inside maps/ , nothing to edit here:
-       maps/<name>/index.html   the game itself (its own AI, weapons, looks, sounds...)
-       maps/<name>/thumb.png    the picture in the map frame            (optional)
-       maps/<name>/map.json     {"name":"Nice Name","description":"...","thumb":"thumb.png","order":2}   (optional)
-       maps/<name>/*.mp3        that map's own sound effects, if it uses any
+   ADDING A MAP = just add a folder inside maps/ , nothing to edit here (a map.json in the folder is optional, see readMap below):
+       maps/<Map Name>/index.html   the game itself (its own AI, weapons, looks...). Also accepted: map.html, game.html, <Map Name>.html
+       maps/<Map Name>/icon.png     the picture in the map frame (icon.jpg / .jpeg / .webp work too)
+       maps/<Map Name>/*.mp3        that map's own sound effects
+   The FOLDER NAME is the map's name on the menu.
    The menu finds every folder by itself (GitHub Pages: through the GitHub API, like the music folder; a local server that lists
    folders works too) and makes a frame for it. A map opens inside this page (so the music keeps playing) and goes back to the
    menu with: parent.postMessage({type:'seeker:menu'},'*')        Put background.png next to this file for the backdrop.         */
 const MAP_DIR='maps/', GITHUB_REPO='';      // GITHUB_REPO: optional 'owner/repo' override, only needed on a custom domain
-const KNOWN=['school'];                    // used when the folder list cannot be read (for example when opening the file straight from disk)
+const KNOWN=['School Floor','Mosque'];                    // used when the folder list cannot be read (for example when opening the file straight from disk)
 let MAPS=[], mapsLoaded=false, mapsT=0;
-const pretty=n=>n.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 async function listByListing(){       // a server that shows the folder contents
   const r=await fetch(MAP_DIR); if(!r.ok) return []; const d=new DOMParser().parseFromString(await r.text(),'text/html'), out=[];
   for(const a of d.querySelectorAll('a[href]')){ const h=a.getAttribute('href').split('?')[0]; if(!/\/$/.test(h)||/^(\.|\/|[a-z]+:)/i.test(h)) continue; try{ out.push(decodeURIComponent(h.replace(/\/$/,''))); }catch(e){} }
@@ -198,11 +197,26 @@ async function listByGitHub(){        // GitHub Pages cannot list folders, so as
   const r=await fetch('https://api.github.com/repos/'+repo+'/contents/'+[...segs,'maps'].join('/')); if(!r.ok) return [];
   return (await r.json()).filter(x=>x.type==='dir').map(x=>x.name);
 }
+async function exists(url){ try{ const r=await fetch(url,{method:'HEAD'}); return r.ok; }catch(e){ return null; } }      // null = cannot check (opened from disk)
+/* map.json (optional, put it in the map's folder). Every field is optional:
+     { "name":"Mosque",            the name shown on the menu (default: the folder name)
+       "game":"index.html",        the game page inside the folder (default: index.html, map.html, game.html)
+       "icon":"icon.png",          the picture in the map frame (default: icon.png / .jpg / .jpeg / .webp)
+       "description":"text",       tooltip when the mouse is over the frame
+       "order":2,                  smaller numbers come first (default: alphabetical after the numbered ones)
+       "locked":false,             true = shown greyed out and cannot be played yet
+       "hidden":false }            true = do not show it on the menu
+   A folder that has a map.json is added to the menu by itself; a folder without one still works if it has an index.html. */
+async function readJSON(url){ try{ const r=await fetch(url,{cache:'no-cache'}); if(!r.ok) return null; const j=await r.json(); return j&&typeof j==='object'&&!Array.isArray(j)?j:null; }catch(e){ return null; } }
 async function readMap(dir){
-  let meta={}; try{ const r=await fetch(MAP_DIR+dir+'/map.json',{cache:'no-cache'}); if(r.ok) meta=await r.json(); }catch(e){}
-  const file=MAP_DIR+dir+'/'+(meta.file||'index.html');
-  try{ const r=await fetch(file,{method:'HEAD'}); if(!r.ok) return null; }catch(e){}        // folder without a game page: skip it (cannot check from file://, so keep it there)
-  return { dir, name:meta.name||pretty(dir), desc:meta.description||'', order:+meta.order||0, file, thumb:MAP_DIR+dir+'/'+(meta.thumb||'thumb.png') };
+  const base=MAP_DIR+encodeURIComponent(dir)+'/'; let file=null;
+  const cfg=await readJSON(base+'map.json'), has=!!cfg; const c=cfg||{};
+  if(c.hidden===true) return null;
+  const pages=[]; if(typeof c.game==='string'&&c.game.trim()) pages.push(c.game.trim()); pages.push('index.html','map.html','game.html',dir+'.html');
+  for(const f of pages){ const ok=await exists(base+encodeURI(f)); if(ok){ file=base+encodeURI(f); break; } if(ok===null){ file=base+encodeURI(pages[0]); break; } }
+  if(!file) return null;                                                                       // a folder without a game page is skipped
+  const icons=[]; if(typeof c.icon==='string'&&c.icon.trim()) icons.push(base+encodeURI(c.icon.trim())); for(const f of ['icon.png','icon.jpg','icon.jpeg','icon.webp']) icons.push(base+f);
+  return { dir, name:(typeof c.name==='string'&&c.name.trim())||dir.replace(/[-_]+/g,' ').trim()||dir, file, icons, desc:typeof c.description==='string'?c.description:'', order:typeof c.order==='number'?c.order:(has?1e6:1e7), locked:c.locked===true };
 }
 async function discover(){
   mapsT=Date.now(); let names=[];
@@ -210,7 +224,7 @@ async function discover(){
   if(names.length){ try{ localStorage.setItem('tsMaps',JSON.stringify(names)); }catch(e){} }
   else { try{ names=JSON.parse(localStorage.getItem('tsMaps')||'null')||[]; }catch(e){} if(!names.length) names=KNOWN.slice(); }
   const found=(await Promise.all(names.filter(n=>n&&!n.startsWith('_')&&!n.startsWith('.')).map(readMap))).filter(Boolean);
-  found.sort((x,y)=>x.order-y.order||x.name.localeCompare(y.name,undefined,{numeric:true}));
+  found.sort((x,y)=>(x.order-y.order)||x.name.localeCompare(y.name,undefined,{numeric:true}));
   MAPS=found; mapsLoaded=true; if(selMap>=MAPS.length) selMap=-1; if(scr==='maps') buildMaps();
 }
 const $=id=>document.getElementById(id);
@@ -219,10 +233,10 @@ try{ const v=parseFloat(localStorage.getItem('tsSfx')); if(v>=0&&v<=1) sfxVol=v;
 function buildMaps(){
   const box=$('maps2'); box.textContent='';
   if(!MAPS.length){ const m=document.createElement('p'); m.className='nomap'; m.textContent=mapsLoaded?'No maps found. Add a folder inside maps/ with an index.html in it.':'Looking for maps...'; box.appendChild(m); }
-  MAPS.forEach((mp,i)=>{ const b=document.createElement('button'); b.className='mframe'+(mp.locked?' lock':'')+(i===selMap?' sel':''); b.title=mp.desc||mp.name;
+  MAPS.forEach((mp,i)=>{ const b=document.createElement('button'); b.className='mframe'+(mp.locked?' lock':'')+(i===selMap?' sel':''); b.title=mp.desc?mp.name+' - '+mp.desc:mp.name;
     const pic=document.createElement('span'); pic.className='pic';
     { const ph=document.createElement('span'); ph.className='ph'; ph.textContent='\u25B6'; pic.appendChild(ph);       // shown until / unless the picture loads
-      const im=document.createElement('img'); im.alt=''; im.onload=()=>{ ph.remove(); }; im.onerror=()=>{ im.remove(); }; im.src=mp.thumb; pic.appendChild(im); }
+      const im=document.createElement('img'); im.alt=''; let k=0; im.onload=()=>{ ph.remove(); }; im.onerror=()=>{ if(++k<mp.icons.length) im.src=mp.icons[k]; else im.remove(); }; im.src=mp.icons[0]; pic.appendChild(im); }
     const cap=document.createElement('span'); cap.className='cap'; cap.textContent=mp.name; b.appendChild(pic); b.appendChild(cap);
     if(!mp.locked){ b.onclick=()=>{ selMap=i; buildMaps(); b.blur(); }; b.ondblclick=()=>{ selMap=i; launch(i); }; }
     box.appendChild(b); });
