@@ -1,0 +1,9 @@
+{
+  "name": "Mosque",
+  "game": "index.html",
+  "icon": "icon.png",
+  "description": "Hiders face the wall. Enter the main doorway and clear the grounds before the timer ends.",
+  "order": 2,
+  "locked": false,
+  "hidden": false
+}
