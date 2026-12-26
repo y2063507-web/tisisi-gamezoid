@@ -1,5 +1,9 @@
 {
   "name": "School Floor",
-  "description": "7 classrooms, a long hallway and a stairwell. 74 students, police on the way.",
-  "thumb": "thumb.png"
+  "game": "index.html",
+  "icon": "icon.png",
+  "description": "A full school floor. Hiders react to the noise, barricade doors and play dead.",
+  "order": 1,
+  "locked": false,
+  "hidden": false
 }
